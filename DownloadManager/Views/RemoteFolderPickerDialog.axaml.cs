@@ -20,6 +20,30 @@ public partial class RemoteFolderPickerDialog : Window
 
     public string? SelectedPath { get; private set; }
 
+    /// <summary>Modalità file: si scelgono uno o più file (solo quelli che <see cref="_fileFilter"/> accetta).</summary>
+    private bool _filesMode;
+    private Func<string, bool> _fileFilter = _ => true;
+
+    /// <summary>File scelti (modalità file).</summary>
+    public List<SftpRemoteEntry> SelectedFiles { get; } = new();
+
+    /// <summary>
+    /// Scelta di uno o più file del server (Ctrl/Maiusc per sceglierne più di uno). Le cartelle si aprono
+    /// con il doppio clic. Restituisce una lista vuota se si annulla.
+    /// </summary>
+    public static async Task<List<SftpRemoteEntry>> ShowFilesAsync(Window owner, ISftpService sftp, string startPath, string title, Func<string, bool> filter)
+    {
+        var dialog = new RemoteFolderPickerDialog(sftp, startPath) { _filesMode = true, _fileFilter = filter };
+        dialog.Title = title;
+        dialog.HeaderText.Text = title;
+        dialog.HintText.Text = "Doppio clic per aprire una cartella. Scegli uno o più file (Ctrl o Maiusc per sceglierne più di uno), poi premi Seleziona.";
+        dialog.HeaderIcon.Data = dialog.FindResource("IconFile") as Avalonia.Media.Geometry ?? dialog.HeaderIcon.Data;
+        dialog.UseCurrentButton.IsVisible = false;
+        dialog.FoldersList.SelectionMode = SelectionMode.Multiple;
+        await dialog.ShowDialog(owner);
+        return dialog.SelectedFiles;
+    }
+
     public RemoteFolderPickerDialog()
     {
         InitializeComponent();
@@ -77,6 +101,11 @@ public partial class RemoteFolderPickerDialog : Window
             foreach (var e in entries.Where(x => x.IsDirectory && x.Name is not ("." or ".."))
                                      .OrderBy(x => x.Name, new NaturalSortComparer()))
                 _folders.Add(e);
+            if (_filesMode)
+                foreach (var e in entries.Where(x => !x.IsDirectory && _fileFilter(x.Name))
+                                         .OrderBy(x => x.Name, new NaturalSortComparer()))
+                    _folders.Add(e);
+            if (_filesMode && _folders.Count == 0) { ShowStatus("Nessun video in questa cartella."); return; }
 
             ShowStatus(_folders.Count == 0 ? "Nessuna sottocartella.\nPremi Seleziona per usare questa cartella." : null);
         }
@@ -158,6 +187,14 @@ public partial class RemoteFolderPickerDialog : Window
     private void OnFolderDoubleTapped(object? sender, TappedEventArgs e)
     {
         if (FoldersList.SelectedItem is not SftpRemoteEntry entry) return;
+        if (_filesMode && !entry.IsDirectory)
+        {
+            // Doppio clic su un file: si sceglie quello
+            SelectedFiles.Clear();
+            SelectedFiles.Add(entry);
+            Close();
+            return;
+        }
         _currentPath = entry.FullPath;
         _ = RefreshAsync();
     }
@@ -171,6 +208,21 @@ public partial class RemoteFolderPickerDialog : Window
 
     private void OnOkClick(object? sender, RoutedEventArgs e)
     {
+        if (_filesMode)
+        {
+            var picked = FoldersList.SelectedItems?.OfType<SftpRemoteEntry>().ToList() ?? new List<SftpRemoteEntry>();
+            var files = picked.Where(x => !x.IsDirectory).ToList();
+            if (files.Count == 0)
+            {
+                // Solo una cartella evidenziata: si apre
+                if (picked.FirstOrDefault(x => x.IsDirectory) is { } dir) { _currentPath = dir.FullPath; _ = RefreshAsync(); }
+                return;
+            }
+            SelectedFiles.Clear();
+            SelectedFiles.AddRange(files);
+            Close();
+            return;
+        }
         if (FoldersList.SelectedItem is SftpRemoteEntry entry)
             SelectedPath = entry.FullPath;
         else if (_local && _currentPath == DrivesView)
@@ -182,6 +234,7 @@ public partial class RemoteFolderPickerDialog : Window
 
     private void OnCancelClick(object? sender, RoutedEventArgs e)
     {
+        SelectedFiles.Clear();
         SelectedPath = null;
         Close();
     }

@@ -49,7 +49,7 @@
                                 </StackPanel>
                             </Button>
                         </StackPanel>
-                        <TextBlock Text="Anime  ·  Film e Serie  ·  SFTP  ·  Videobox"
+                        <TextBlock Text="Anime  ·  Film e Serie  ·  SFTP  ·  Videobox  ·  Converti"
                                    FontSize="11" FontWeight="Medium" LetterSpacing="0.4"
                                    Foreground="{DynamicResource AppTextMutedBrush}"/>
                     </StackPanel>
@@ -72,8 +72,8 @@
                                 <StackPanel Spacing="6" Margin="4" MinWidth="300">
                                     <TextBlock Text="Scorciatoie da tastiera" FontWeight="Bold" Margin="0,0,0,4"/>
                                     <Grid ColumnDefinitions="110, *" RowDefinitions="Auto, Auto, Auto, Auto, Auto">
-                                        <Border Grid.Row="0" Classes="kbd"><TextBlock Text="Ctrl + 1 … 8"/></Border>
-                                        <TextBlock Grid.Row="0" Grid.Column="1" Text="Apri la tab (1 = Anime, 2 = Film/Serie, … 8 = Domini)" TextWrapping="Wrap" Margin="10,4,0,4" FontSize="12"/>
+                                        <Border Grid.Row="0" Classes="kbd"><TextBlock Text="Ctrl + 1 … 9"/></Border>
+                                        <TextBlock Grid.Row="0" Grid.Column="1" Text="Apri la tab (1 = Anime, 2 = Film/Serie, … 8 = Domini, 9 = Converti)" TextWrapping="Wrap" Margin="10,4,0,4" FontSize="12"/>
                                         <Border Grid.Row="1" Classes="kbd"><TextBlock Text="Ctrl + F"/></Border>
                                         <TextBlock Grid.Row="1" Grid.Column="1" Text="Vai al campo di ricerca della tab aperta" TextWrapping="Wrap" Margin="10,4,0,4" FontSize="12"/>
                                         <Border Grid.Row="2" Classes="kbd"><TextBlock Text="Invio"/></Border>
@@ -226,6 +226,20 @@
                             <TextBlock Text="Domini" VerticalAlignment="Center"/>
                             <Border Width="9" Height="9" CornerRadius="5" Background="#EF4444" IsVisible="{Binding HasDomainIssues}" VerticalAlignment="Center" ToolTip.Tip="Almeno un dominio non è raggiungibile"/>
                             <Border Width="9" Height="9" CornerRadius="5" Background="#22C55E" IsVisible="{Binding !HasDomainIssues}" VerticalAlignment="Center" ToolTip.Tip="Tutti i domini sono OK"/>
+                        </StackPanel>
+                    </TabItem.Header>
+                </TabItem>
+
+                <!-- ============================================================ -->
+                <!--  TAB CONVERTI                                                -->
+                <!-- ============================================================ -->
+                <TabItem>
+                    <TabItem.Header>
+                        <StackPanel Classes="bi">
+                            <Path Classes="icon" Data="{StaticResource IconRepeat}"/>
+                            <TextBlock Text="Converti" VerticalAlignment="Center"/>
+                            <Border Width="9" Height="9" CornerRadius="5" Background="#EF4444" IsVisible="{Binding Conversion.HasFailures}" VerticalAlignment="Center" ToolTip.Tip="Ci sono conversioni non riuscite"/>
+                            <Border Width="9" Height="9" CornerRadius="5" Background="#FBBF24" IsVisible="{Binding Conversion.IsBusy}" VerticalAlignment="Center" ToolTip.Tip="Conversioni in corso"/>
                         </StackPanel>
                     </TabItem.Header>
                 </TabItem>
@@ -2367,6 +2381,7 @@
                                                                     <MenuItem Header="Anteprima video" Tag="video" Click="OnServer2PreviewClick"><MenuItem.Icon><Path Classes="icon" Data="{StaticResource IconPlayCircle}"/></MenuItem.Icon></MenuItem>
                                                                     <Separator/>
                                                                     <MenuItem Header="Controlla..." Click="OnServer2CheckSelectionClick"><MenuItem.Icon><Path Classes="icon" Data="{StaticResource IconCheckCircle}"/></MenuItem.Icon></MenuItem>
+                                                                <MenuItem Header="Converti..." Click="OnServer2ConvertClick" ToolTip.Tip="Accoda i video scelti (anche nelle cartelle) nella tab Converti, con il profilo scelto lì"><MenuItem.Icon><Path Classes="icon" Data="{StaticResource IconRepeat}"/></MenuItem.Icon></MenuItem>
                                                                     <Separator/>
                                                                     <MenuItem Header="Rinomina" Click="OnServer2RenameClick"><MenuItem.Icon><Path Classes="icon" Data="{StaticResource IconEdit}"/></MenuItem.Icon></MenuItem>
                                                                     <MenuItem Header="Duplica..." Click="OnServer2DuplicateClick"><MenuItem.Icon><Path Classes="icon" Data="{StaticResource IconCopy}"/></MenuItem.Icon></MenuItem>
@@ -2589,6 +2604,7 @@
                                                                 <MenuItem Header="Anteprima video" Tag="video" Click="OnLocalPreviewClick"><MenuItem.Icon><Path Classes="icon" Data="{StaticResource IconPlayCircle}"/></MenuItem.Icon></MenuItem>
                                                                 <Separator/>
                                                                 <MenuItem Header="Controlla..." Click="OnLocalCheckSelectionClick"><MenuItem.Icon><Path Classes="icon" Data="{StaticResource IconCheckCircle}"/></MenuItem.Icon></MenuItem>
+                                                                <MenuItem Header="Converti..." Click="OnLocalConvertClick" ToolTip.Tip="Accoda i video scelti (anche nelle cartelle) nella tab Converti, con il profilo scelto lì"><MenuItem.Icon><Path Classes="icon" Data="{StaticResource IconRepeat}"/></MenuItem.Icon></MenuItem>
                                                                 <Separator/>
                                                                 <MenuItem Header="Rinomina" Click="OnLocalRenameClick"><MenuItem.Icon><Path Classes="icon" Data="{StaticResource IconEdit}"/></MenuItem.Icon></MenuItem>
                                                                 <MenuItem Header="Duplica..." Click="OnLocalDuplicateClick"><MenuItem.Icon><Path Classes="icon" Data="{StaticResource IconCopy}"/></MenuItem.Icon></MenuItem>
@@ -2881,6 +2897,7 @@
                                                                 <MenuItem Header="Anteprima video" Tag="video" Click="OnRemotePreviewClick"><MenuItem.Icon><Path Classes="icon" Data="{StaticResource IconPlayCircle}"/></MenuItem.Icon></MenuItem>
                                                                 <Separator/>
                                                                 <MenuItem Header="Controlla..." Click="OnRemoteCheckSelectionClick"><MenuItem.Icon><Path Classes="icon" Data="{StaticResource IconCheckCircle}"/></MenuItem.Icon></MenuItem>
+                                                                <MenuItem Header="Converti..." Click="OnRemoteConvertClick" ToolTip.Tip="Accoda i video scelti (anche nelle cartelle) nella tab Converti, con il profilo scelto lì"><MenuItem.Icon><Path Classes="icon" Data="{StaticResource IconRepeat}"/></MenuItem.Icon></MenuItem>
                                                                 <Separator/>
                                                                 <MenuItem Header="Rinomina" Click="OnRemoteRenameClick"><MenuItem.Icon><Path Classes="icon" Data="{StaticResource IconEdit}"/></MenuItem.Icon></MenuItem>
                                                                 <MenuItem Header="Duplica..." Click="OnRemoteDuplicateClick"><MenuItem.Icon><Path Classes="icon" Data="{StaticResource IconCopy}"/></MenuItem.Icon></MenuItem>
@@ -5096,6 +5113,339 @@
                     </ScrollViewer>
                     <!-- Copia del messaggio fissata in alto, visibile solo scorrendo (StickyBanner) -->
                     <Border x:Name="DomainsStickyBanner" VerticalAlignment="Top" IsVisible="False" Padding="0,10,0,0" Background="{DynamicResource AppBackgroundBrush}">
+                        <ContentControl Margin="0,0,0,8" Theme="{StaticResource StatusBannerTheme}" Content="{Binding StatusMessage}"/>
+                    </Border>
+                    </Panel>
+                </Panel>
+                <!-- ============================================================ -->
+                <!--  CONTENUTO TAB CONVERTI                                      -->
+                <!-- ============================================================ -->
+                <Panel IsVisible="{Binding #MainTabs.SelectedIndex, Converter={x:Static vm:IndexEqualsConverter.Default}, ConverterParameter=8}">
+                    <Panel DataContext="{Binding Conversion}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" h:StickyBanner.Overlay="{Binding #ConvertStickyBanner}">
+                    <h:FillViewportPanel>
+                    <DockPanel Margin="0,10,0,0">
+                        <ContentControl DockPanel.Dock="Top" Theme="{StaticResource StatusBannerTheme}" Content="{Binding StatusMessage}" IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+
+                        <!-- GUIDA CONVERTI -->
+                        <Border DockPanel.Dock="Top" Classes="cardElevated" Margin="0,0,0,12" Padding="0" ClipToBounds="True">
+                            <StackPanel>
+                                <ToggleButton Classes="guideToggle" x:Name="ToggleGuideConvert" IsChecked="False">
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <StackPanel Classes="bi" VerticalAlignment="Center">
+                                            <Path Classes="icon accent" Data="{StaticResource IconBulb}"/>
+                                            <TextBlock Text="Guida - Converti" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource AppTextBrush}"/>
+                                        </StackPanel>
+                                        <Path Grid.Column="1" Classes="chevron"/>
+                                    </Grid>
+                                </ToggleButton>
+                                <Border IsVisible="{Binding #ToggleGuideConvert.IsChecked}" Background="Transparent" Margin="16,0,16,16" Padding="12,12,4,12">
+                                    <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+                                    <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource AppTextMutedBrush}">
+                                        <Run FontWeight="Bold" Foreground="{DynamicResource AppTextBrush}">A cosa serve</Run><LineBreak/>
+                                        Converte i video del PC o dei server SFTP: per i player web, per TV, telefoni e vecchi lettori, per occupare meno spazio, oppure per estrarre audio e sottotitoli o metterli nel video. Scegli il profilo, aggiungi file o cartelle, controlla il nome finale e avvia.<LineBreak/>
+                                        <LineBreak/>
+                                        <Run FontWeight="Bold" Foreground="{DynamicResource AppTextBrush}">Avvio e controllo</Run><LineBreak/>
+                                        I file aggiunti restano <Run FontWeight="SemiBold" Foreground="{DynamicResource AppTextBrush}">Pronti</Run>: non parte niente finché non premi ▶ sulla riga o "Avvia tutti". Poi i file vengono convertiti uno alla volta, nell'ordine della lista.<LineBreak/>
+                                        <Run FontWeight="SemiBold" Foreground="{DynamicResource AppTextBrush}">• Pausa:</Run> il file si ferma dov'è e riprende dallo stesso punto (anche a metà download o upload).<LineBreak/>
+                                        <Run FontWeight="SemiBold" Foreground="{DynamicResource AppTextBrush}">• Ferma:</Run> interrompe; l'originale resta com'era e il file si può riavviare da capo.<LineBreak/>
+                                        <Run FontWeight="SemiBold" Foreground="{DynamicResource AppTextBrush}">• Forza (fulmine):</Run> il file parte subito, anche se un altro è in corso, senza aspettare il suo turno.<LineBreak/>
+                                        <Run FontWeight="SemiBold" Foreground="{DynamicResource AppTextBrush}">• Rimuovi:</Run> il cestino sulla riga toglie un file (anche in coda); "Pulisci lista" toglie i finiti, quelli in coda o tutti. Quelli in corso o in pausa vanno prima fermati.<LineBreak/>
+                                        <LineBreak/>
+                                        <Run FontWeight="Bold" Foreground="{DynamicResource AppTextBrush}">Nome finale</Run><LineBreak/>
+                                        Ogni riga propone il nome del file convertito (es. «Film.web»): puoi scriverne un altro. Il suffisso proposto si cambia in alto ("Suffisso del nome"), per ogni profilo. Con "Tieni l'originale" il nome deve essere diverso da quello dell'originale; un nome già usato da un altro file non è accettato (l'app non sovrascrive mai).<LineBreak/>
+                                        <LineBreak/>
+                                        <Run FontWeight="Bold" Foreground="{DynamicResource AppTextBrush}">Sottotitoli</Run><LineBreak/>
+                                        <Run FontWeight="SemiBold" Foreground="{DynamicResource AppTextBrush}">• Aggiungi sottotitoli al video:</Run> i file .srt/.ass/.vtt con lo stesso nome del video (es. «Film.ita.srt», «Film.it.forced.srt») diventano tracce attivabili dal player; video e audio non vengono ricodificati. Un altro file si sceglie con «Sottotitolo…» nella riga.<LineBreak/>
+                                        <Run FontWeight="SemiBold" Foreground="{DynamicResource AppTextBrush}">• Imprimi sottotitoli:</Run> il sottotitolo scelto (file esterno o traccia interna, anche immagine) viene disegnato nell'immagine: sempre visibile, ovunque, ma non si può togliere.<LineBreak/>
+                                        I sottotitoli in codifica Windows (lettere accentate) vengono convertiti in UTF-8 da soli.<LineBreak/>
+                                        <LineBreak/>
+                                        <Run FontWeight="Bold" Foreground="{DynamicResource AppTextBrush}">Server</Run><LineBreak/>
+                                        Il file viene scaricato in una cartella temporanea del PC, convertito e ricaricato accanto all'originale: serve spazio libero sul PC pari a circa due volte il file. Se il profilo non ha niente da fare il file non viene scaricato.<LineBreak/>
+                                        <LineBreak/>
+                                        <Run FontWeight="Bold" Foreground="{DynamicResource AppTextBrush}">Sicurezza</Run><LineBreak/>
+                                        Il file convertito viene verificato (si legge, ha le tracce attese, non è più corto dell'originale e, per i profili web, si riproduce nei browser) prima di essere messo al suo posto. Con "Sostituisci l'originale" l'originale del PC va nel Cestino; sul server viene tolto solo dopo che il file nuovo è stato caricato per intero.
+                                    </TextBlock>
+                                    </ScrollViewer>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- PROFILO E OPZIONI -->
+                        <Border DockPanel.Dock="Top" Classes="cardElevated" Margin="0,0,0,12">
+                            <StackPanel Spacing="10">
+                                <Grid ColumnDefinitions="Auto, *">
+                                    <StackPanel Classes="bi" VerticalAlignment="Center" Margin="0,0,12,0">
+                                        <Path Classes="icon accent" Data="{StaticResource IconSettings}"/>
+                                        <TextBlock Text="Profilo" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset, Mode=TwoWay}" HorizontalAlignment="Left" MinWidth="460"
+                                              ToolTip.Tip="Cosa fare dei video. Vale per i file che aggiungi da ora: quelli già in lista tengono il loro profilo.">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="models:ConvertPresetOption">
+                                                <Grid ColumnDefinitions="*, Auto">
+                                                    <TextBlock Text="{Binding Title}" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Group}" FontSize="10" Margin="16,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource AppTextMutedBrush}"/>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </Grid>
+                                <TextBlock Text="{Binding SelectedPreset.Details, FallbackValue=''}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource AppTextMutedBrush}"/>
+                                <WrapPanel Orientation="Horizontal" ItemSpacing="18" LineSpacing="8">
+                                    <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding ShowEncoder}">
+                                        <TextBlock Text="Codifica video:" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                        <RadioButton GroupName="ConvertEncoder" IsChecked="{Binding !UseGpu}" ToolTip.Tip="Qualità migliore a parità di dimensione; il processore resta occupato durante la conversione">
+                                            <StackPanel Classes="bi"><Path Classes="icon" Data="{StaticResource IconMonitor}"/><TextBlock Text="Processore"/></StackPanel>
+                                        </RadioButton>
+                                        <RadioButton GroupName="ConvertEncoder" IsChecked="{Binding UseGpu}" ToolTip.Tip="NVIDIA NVENC, Intel Quick Sync o AMD AMF: molto più veloce, file un po' più grandi. Se la scheda non è disponibile si usa il processore">
+                                            <StackPanel Classes="bi"><Path Classes="icon" Data="{StaticResource IconBolt}"/><TextBlock Text="Scheda video"/></StackPanel>
+                                        </RadioButton>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding ShowAudioFormat}">
+                                        <TextBlock Text="Formato audio:" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                        <ComboBox ItemsSource="{Binding AudioFormats}" SelectedItem="{Binding SelectedAudioFormat, Mode=TwoWay}" MinWidth="280">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:AudioFormatOption">
+                                                    <TextBlock Text="{Binding Title}"/>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <CheckBox IsChecked="{Binding HevcToH264}" IsVisible="{Binding ShowHevcChoice}" VerticalAlignment="Center"
+                                              ToolTip.Tip="L'HEVC (H.265) va su Safari e su Chrome/Edge con accelerazione hardware, non su Firefox. Togli la spunta per tenerlo (molto più veloce: si sistemano solo audio e contenitore)">
+                                        <TextBlock Text="Converti anche l'HEVC in H.264"/>
+                                    </CheckBox>
+                                    <CheckBox IsChecked="{Binding IncludeSubfolders}" VerticalAlignment="Center"
+                                              ToolTip.Tip="Aggiungendo una cartella si prendono anche i video delle sottocartelle">
+                                        <TextBlock Text="Includi le sottocartelle"/>
+                                    </CheckBox>
+                                </WrapPanel>
+                                <TextBlock IsVisible="{Binding ShowTrackNote}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource AppAccentBrush}"
+                                           Text="Per ogni file scegli la traccia nella colonna «Traccia» della lista (viene letta dopo l'aggiunta)."/>
+                                <StackPanel Spacing="4" IsVisible="{Binding ShowSuffix}">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <TextBlock Text="Suffisso del nome:" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                        <TextBox Text="{Binding NameSuffix, Mode=TwoWay}" Width="160" VerticalContentAlignment="Center"
+                                                 ToolTip.Tip="Aggiunto al nome proposto quando l'originale resta (es. «.web», « - web», «_HD»). Vale per questo profilo e resta salvato; i nomi già proposti nella lista si aggiornano, quelli scritti a mano no."/>
+                                        <Path Classes="icon" Width="14" Height="14" Stroke="#EF4444" Data="{StaticResource IconAlertCircle}" IsVisible="{Binding HasSuffixError}" VerticalAlignment="Center"/>
+                                        <Button Classes="ghost" Padding="10,4" FontSize="11" Command="{Binding ResetSuffixCommand}" IsVisible="{Binding !IsDefaultSuffix}"
+                                                ToolTip.Tip="Torna al suffisso predefinito del profilo">Predefinito</Button>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding SuffixExample}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource AppTextMutedBrush}"/>
+                                </StackPanel>
+                                <StackPanel Spacing="4" IsVisible="{Binding ShowReplace}">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <TextBlock Text="Al termine:" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                        <RadioButton GroupName="ConvertReplace" IsChecked="{Binding !ReplaceOriginal}">
+                                            <StackPanel Classes="bi"><Path Classes="icon" Data="{StaticResource IconCopy}"/><TextBlock Text="Tieni l'originale"/></StackPanel>
+                                        </RadioButton>
+                                        <RadioButton GroupName="ConvertReplace" IsChecked="{Binding ReplaceOriginal}">
+                                            <StackPanel Classes="bi"><Path Classes="icon" Data="{StaticResource IconRefresh}"/><TextBlock Text="Sostituisci l'originale"/></StackPanel>
+                                        </RadioButton>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding ReplaceNote}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource AppTextMutedBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- AGGIUNGI E CODA -->
+                        <Border DockPanel.Dock="Top" Classes="cardElevated" Margin="0,0,0,12">
+                            <StackPanel Spacing="10">
+                                <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
+                                    <TextBlock Text="Aggiungi:" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                    <Button Classes="info" Click="OnConvertAddFilesClick" IsEnabled="{Binding !IsAdding}" ToolTip.Tip="Scegli uno o più video del PC">
+                                        <StackPanel Classes="bi"><Path Classes="icon" Data="{StaticResource IconFile}"/><TextBlock Text="File dal PC…"/></StackPanel>
+                                    </Button>
+                                    <Button Classes="info" Click="OnConvertAddFolderClick" IsEnabled="{Binding !IsAdding}" ToolTip.Tip="Tutti i video di una cartella del PC">
+                                        <StackPanel Classes="bi"><Path Classes="icon" Data="{StaticResource IconFolder}"/><TextBlock Text="Cartella dal PC…"/></StackPanel>
+                                    </Button>
+                                    <Border Width="1" Height="26" Background="{DynamicResource AppBorderBrush}" Margin="6,0" VerticalAlignment="Center"/>
+                                    <ComboBox ItemsSource="{Binding SftpServers}" SelectedItem="{Binding SelectedServer, Mode=TwoWay}" MinWidth="170" IsEnabled="{Binding HasServers}" VerticalAlignment="Center"
+                                              PlaceholderText="Nessun server aperto"
+                                              ToolTip.Tip="Server aperti nelle schede della tab SFTP">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:RemoteServerTab">
+                                                <TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Host}"/>
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    <Button Classes="info" Click="OnConvertAddRemoteFilesClick" IsEnabled="{Binding HasServers}" ToolTip.Tip="Scegli uno o più video del server scelto">
+                                        <StackPanel Classes="bi"><Path Classes="icon" Data="{StaticResource IconFile}"/><TextBlock Text="File dal server…"/></StackPanel>
+                                    </Button>
+                                    <Button Classes="info" Click="OnConvertAddRemoteClick" IsEnabled="{Binding HasServers}" ToolTip.Tip="Tutti i video di una cartella del server scelto">
+                                        <StackPanel Classes="bi"><Path Classes="icon" Data="{StaticResource IconCloud}"/><TextBlock Text="Cartella dal server…"/></StackPanel>
+                                    </Button>
+                                    <TextBlock Text="(apri un server nella tab SFTP)" FontStyle="Italic" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource AppTextMutedBrush}" IsVisible="{Binding !HasServers}"/>
+                                </WrapPanel>
+                                <TextBlock FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource AppTextMutedBrush}"
+                                           Text="I file aggiunti restano «Pronti»: controlla il nome finale e premi ▶ sulla riga o «Avvia tutti». Anche dalla tab SFTP: clic destro su file e cartelle → «Converti…»."/>
+                                <Border Height="1" Background="{DynamicResource AppBorderBrush}"/>
+                                <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
+                                    <Button Classes="success" Command="{Binding StartAllCommand}" IsEnabled="{Binding HasStartable}" ToolTip.Tip="Mette in coda tutti i file pronti, fermati o non riusciti: partono uno alla volta, nell'ordine della lista">
+                                        <StackPanel Classes="bi"><Path Classes="icon" Data="{StaticResource IconPlay}"/><TextBlock Text="Avvia tutti"/></StackPanel>
+                                    </Button>
+                                    <Button Classes="warning" Command="{Binding TogglePauseAllCommand}" IsEnabled="{Binding CanTogglePauseAll}" ToolTip.Tip="Mette in pausa i file in corso (riprendono dallo stesso punto) e non ne fa partire altri">
+                                        <StackPanel Classes="bi">
+                                            <Panel>
+                                                <Path Classes="icon" Data="{StaticResource IconPause}" IsVisible="{Binding !IsPaused}"/>
+                                                <Path Classes="icon" Data="{StaticResource IconPlay}" IsVisible="{Binding IsPaused}"/>
+                                            </Panel>
+                                            <TextBlock Text="{Binding PauseAllText}"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Classes="danger" Command="{Binding StopAllCommand}" IsEnabled="{Binding HasActiveJobs}" ToolTip.Tip="Ferma i file in corso e toglie dalla coda quelli in attesa (gli originali restano com'erano)">
+                                        <StackPanel Classes="bi"><Path Classes="icon" Data="{StaticResource IconStop}"/><TextBlock Text="Ferma tutti"/></StackPanel>
+                                    </Button>
+                                    <Button ToolTip.Tip="Togli file dalla lista: finiti, in coda o tutti (i file sul disco e sul server restano dove sono)">
+                                        <StackPanel Classes="bi"><Path Classes="icon" Data="{StaticResource IconTrash}"/><TextBlock Text="Pulisci lista"/><Path Classes="icon" Data="{StaticResource IconChevronDownSmall}" Width="10" Height="10" Margin="2,0,0,0"/></StackPanel>
+                                        <Button.Flyout>
+                                            <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                                                <MenuItem Header="Rimuovi completati e saltati" Command="{Binding ClearDoneCommand}"><MenuItem.Icon><Path Classes="icon" Data="{StaticResource IconCheckCircle}"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem Header="Rimuovi tutti i finiti (anche non riusciti e fermati)" Command="{Binding ClearFinishedCommand}"><MenuItem.Icon><Path Classes="icon" Data="{StaticResource IconBan}"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem Header="Rimuovi quelli in coda e da avviare…" Tag="{Binding RemoveWaitingCommand}" Click="OnConfirmRemoveAllClick"
+                                                          CommandParameter="Togliere dalla lista tutti i file in coda e quelli ancora da avviare? Quelli in corso o in pausa restano. I file non vengono toccati."><MenuItem.Icon><Path Classes="icon" Data="{StaticResource IconQueue}"/></MenuItem.Icon></MenuItem>
+                                                <Separator/>
+                                                <MenuItem Classes="dangerItem" Header="Svuota lista…" Tag="{Binding RemoveAllCommand}" Click="OnConfirmRemoveAllClick"
+                                                          CommandParameter="Togliere TUTTI i file dalla lista? Quelli in corso o in pausa restano (vanno prima fermati). I file non vengono toccati."><MenuItem.Icon><Path Classes="icon" Data="{StaticResource IconTrash}"/></MenuItem.Icon></MenuItem>
+                                            </MenuFlyout>
+                                        </Button.Flyout>
+                                    </Button>
+                                    <TextBlock Text="{Binding QueueStats}" FontSize="11" FontStyle="Italic" VerticalAlignment="Center" Margin="8,0,0,0" Foreground="{DynamicResource AppTextMutedBrush}"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- CODA -->
+                        <Border Classes="cardElevated">
+                            <h:FillSlot>
+                            <DataGrid x:Name="ConvertJobsGrid" MinHeight="0" ItemsSource="{Binding Jobs}" AutoGenerateColumns="False" IsReadOnly="True" CanUserResizeColumns="True" CanUserReorderColumns="True" CanUserSortColumns="False" SelectionMode="Extended">
+                                <DataGrid.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="Avvia" Click="OnConvertJobStartClick"><MenuItem.Icon><Path Classes="icon" Data="{StaticResource IconPlay}"/></MenuItem.Icon></MenuItem>
+                                        <MenuItem Header="Forza (parte subito)" Click="OnConvertJobForceClick"><MenuItem.Icon><Path Classes="icon" Data="{StaticResource IconBolt}"/></MenuItem.Icon></MenuItem>
+                                        <MenuItem Header="Pausa" Click="OnConvertJobPauseClick"><MenuItem.Icon><Path Classes="icon" Data="{StaticResource IconPause}"/></MenuItem.Icon></MenuItem>
+                                        <MenuItem Header="Riprendi" Click="OnConvertJobResumeClick"><MenuItem.Icon><Path Classes="icon" Data="{StaticResource IconPlay}"/></MenuItem.Icon></MenuItem>
+                                        <MenuItem Header="Ferma" Click="OnConvertJobStopClick"><MenuItem.Icon><Path Classes="icon" Data="{StaticResource IconStop}"/></MenuItem.Icon></MenuItem>
+                                        <Separator/>
+                                        <MenuItem Header="Apri la cartella" Click="OnConvertJobOpenFolderClick"><MenuItem.Icon><Path Classes="icon" Data="{StaticResource IconFolder}"/></MenuItem.Icon></MenuItem>
+                                        <MenuItem Header="Rimuovi dalla lista" Click="OnConvertJobRemoveClick"><MenuItem.Icon><Path Classes="icon" Data="{StaticResource IconTrash}"/></MenuItem.Icon></MenuItem>
+                                    </ContextMenu>
+                                </DataGrid.ContextMenu>
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Header="File" Width="1.6*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="models:ConvertJob">
+                                                <TextBlock Text="{Binding FileName}" ToolTip.Tip="{Binding SourcePath}" VerticalAlignment="Center" Margin="8,0" TextTrimming="CharacterEllipsis"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="Dove" Width="90">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="models:ConvertJob">
+                                                <StackPanel Classes="bi" Margin="8,0" VerticalAlignment="Center" ToolTip.Tip="{Binding WhereTip}">
+                                                    <Panel>
+                                                        <Path Classes="icon" Width="12" Height="12" Data="{StaticResource IconCloud}" IsVisible="{Binding IsRemote}"/>
+                                                        <Path Classes="icon" Width="12" Height="12" Data="{StaticResource IconMonitor}" IsVisible="{Binding !IsRemote}"/>
+                                                    </Panel>
+                                                    <TextBlock Text="{Binding WhereText}" TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="Profilo" Width="100">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="models:ConvertJob">
+                                                <TextBlock Text="{Binding PresetText}" ToolTip.Tip="{Binding PresetTip}" VerticalAlignment="Center" Margin="8,0" TextTrimming="CharacterEllipsis"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="Nome finale" Width="1.8*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="models:ConvertJob">
+                                                <Grid ColumnDefinitions="*, Auto, Auto" Margin="4,2" VerticalAlignment="Center" ToolTip.Tip="{Binding NameTip}">
+                                                    <TextBox Grid.Column="0" Text="{Binding OutputStem, Mode=TwoWay}" IsEnabled="{Binding CanEdit}" MinHeight="26" Padding="6,2" FontSize="12"
+                                                             VerticalContentAlignment="Center"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding OutputExtension}" VerticalAlignment="Center" Margin="4,0,0,0" FontSize="11" Foreground="{DynamicResource AppTextMutedBrush}"/>
+                                                    <Path Grid.Column="2" Classes="icon" Width="14" Height="14" Margin="6,0,0,0" Stroke="#EF4444" Data="{StaticResource IconAlertCircle}" IsVisible="{Binding HasNameError}"/>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="Traccia" Width="1.6*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="models:ConvertJob">
+                                                <Panel Margin="4,2" VerticalAlignment="Center">
+                                                    <TextBlock Text="—" IsVisible="{Binding !NeedsTrack}" Margin="4,0" Foreground="{DynamicResource AppTextMutedBrush}"/>
+                                                    <Grid ColumnDefinitions="*, Auto" IsVisible="{Binding NeedsTrack}" ToolTip.Tip="{Binding TrackHint}">
+                                                        <ComboBox Grid.Column="0" ItemsSource="{Binding TrackChoices}" SelectedItem="{Binding SelectedTrack, Mode=TwoWay}" HorizontalAlignment="Stretch"
+                                                                  IsEnabled="{Binding CanEdit}" PlaceholderText="{Binding TrackHint}" FontSize="12" MinHeight="26" Padding="6,2">
+                                                            <ComboBox.ItemTemplate>
+                                                                <DataTemplate x:DataType="models:TrackChoice">
+                                                                    <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" FontSize="12"/>
+                                                                </DataTemplate>
+                                                            </ComboBox.ItemTemplate>
+                                                        </ComboBox>
+                                                        <Button Grid.Column="1" Classes="iconCircle" Width="26" Height="26" Margin="4,0,0,0" IsVisible="{Binding CanPickSubtitleFile}" IsEnabled="{Binding CanEdit}"
+                                                                ToolTip.Tip="Sottotitolo… (scegli un file .srt, .ass o .vtt dal PC)" Click="OnConvertJobPickSubtitleClick">
+                                                            <Path Classes="icon" Width="12" Height="12" Data="{StaticResource IconSubtitles}"/>
+                                                        </Button>
+                                                    </Grid>
+                                                </Panel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="Stato" Width="1.4*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="models:ConvertJob">
+                                                <Grid ColumnDefinitions="*, 110" Margin="4,2" VerticalAlignment="Center">
+                                                    <ProgressBar Grid.Column="0" Value="{Binding Percent}" Minimum="0" Maximum="100" Height="14"
+                                                                 Classes.done="{Binding IsDone}" Classes.failed="{Binding IsFailed}" Classes.queued="{Binding IsQueued}"
+                                                                 Classes.paused="{Binding IsPaused}" Classes.cancelled="{Binding IsStopped}"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding StatusText}" ToolTip.Tip="{Binding StatusText}" Margin="8,0,0,0" VerticalAlignment="Center" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="Dimensione" Width="130">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="models:ConvertJob">
+                                                <TextBlock Text="{Binding SizeText}" VerticalAlignment="Center" Margin="8,0" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="Esito" Width="1.8*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="models:ConvertJob">
+                                                <TextBlock Text="{Binding ResultText}" ToolTip.Tip="{Binding ResultDetail}" VerticalAlignment="Center" Margin="8,0" FontSize="12" TextTrimming="CharacterEllipsis"
+                                                           Foreground="{DynamicResource AppTextMutedBrush}"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="Azioni" Width="Auto">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="models:ConvertJob">
+                                                <StackPanel Orientation="Horizontal" Spacing="4" Margin="4,2" VerticalAlignment="Center">
+                                                    <Button Classes="iconCircle success" Width="26" Height="26" ToolTip.Tip="Avvia (in coda, nell'ordine della lista)" IsVisible="{Binding CanStart}" Click="OnConvertJobStartClick"><Path Classes="icon" Width="12" Height="12" Data="{StaticResource IconPlay}"/></Button>
+                                                    <Button Classes="iconCircle success" Width="26" Height="26" ToolTip.Tip="Riprendi" IsVisible="{Binding CanResume}" Click="OnConvertJobResumeClick"><Path Classes="icon" Width="12" Height="12" Data="{StaticResource IconPlay}"/></Button>
+                                                    <Button Classes="iconCircle warning" Width="26" Height="26" ToolTip.Tip="Pausa (riprende dallo stesso punto)" IsVisible="{Binding CanPause}" Click="OnConvertJobPauseClick"><Path Classes="icon" Width="12" Height="12" Data="{StaticResource IconPause}"/></Button>
+                                                    <Button Classes="iconCircle danger" Width="26" Height="26" ToolTip.Tip="Ferma (l'originale resta com'era)" IsVisible="{Binding CanStop}" Click="OnConvertJobStopClick"><Path Classes="icon" Width="12" Height="12" Data="{StaticResource IconStop}"/></Button>
+                                                    <Button Classes="iconCircle" Width="26" Height="26" ToolTip.Tip="Forza: parte subito, anche se un altro file è in corso" IsVisible="{Binding CanForce}" Click="OnConvertJobForceClick"><Path Classes="icon accent" Width="12" Height="12" Data="{StaticResource IconBolt}"/></Button>
+                                                    <Button Classes="iconCircle" Width="26" Height="26" ToolTip.Tip="Apri la cartella" IsVisible="{Binding !IsRemote}" Click="OnConvertJobOpenFolderClick"><Path Classes="icon" Width="12" Height="12" Data="{StaticResource IconFolder}"/></Button>
+                                                    <Button Classes="iconCircle danger" Width="26" Height="26" ToolTip.Tip="Rimuovi dalla lista" IsVisible="{Binding CanRemove}" Click="OnConvertJobRemoveClick"><Path Classes="icon" Width="12" Height="12" Data="{StaticResource IconTrash}"/></Button>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            </h:FillSlot>
+                        </Border>
+                    </DockPanel>
+                    </h:FillViewportPanel>
+                    </ScrollViewer>
+                    <!-- Copia del messaggio fissata in alto, visibile solo scorrendo (StickyBanner) -->
+                    <Border x:Name="ConvertStickyBanner" VerticalAlignment="Top" IsVisible="False" Padding="0,10,0,0" Background="{DynamicResource AppBackgroundBrush}">
                         <ContentControl Margin="0,0,0,8" Theme="{StaticResource StatusBannerTheme}" Content="{Binding StatusMessage}"/>
                     </Border>
                     </Panel>

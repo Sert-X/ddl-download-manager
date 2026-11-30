@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.7.0] — 2026-12-01
+
+### 🎞️ Nuova tab: Converti
+- **Conversioni di file del PC e dei server SFTP** da una nuova tab (tasto rapido 9). Si aggiungono file o intere cartelle (comprese le sottocartelle); anche dalla tab SFTP: clic destro su file e cartelle → **«Converti…»**. I file del server vengono scaricati, convertiti e ricaricati con una connessione propria.
+- **16 profili, ognuno con la sua spiegazione**: Player web (automatico, consigliato; ricodifica completa H.264 + AAC; leggero 720p; solo audio), Dispositivi e formati (TV/telefoni/console 1080p, chat 480p, WebM, AV1, vecchi lettori AVI Xvid), Spazio e contenitore (HEVC più leggero, cambio contenitore MP4 o MKV senza ricodifica), Audio e sottotitoli (estrai audio in MP3/M4A/FLAC/WAV/originale, estrai sottotitoli in .srt, aggiungi sottotitoli esterni, imprimi un sottotitolo nell'immagine).
+- **Player web · automatico** fa solo quello che serve: copia il video già compatibile, converte HEVC/10-bit/Xvid/MPEG-2/VC-1 in H.264 e l'audio AC3/DTS/TrueHD/FLAC in AAC stereo con i dialoghi in primo piano, mette l'italiano come prima traccia. I file già compatibili vengono saltati (sul server senza nemmeno scaricarli).
+- **Processore o scheda video** (NVIDIA, Intel, AMD) per la ricodifica; se la scheda video non è disponibile si usa il processore.
+- **Coda controllabile**: i file restano «Pronti» finché non premi ▶ o «Avvia tutti», poi vanno uno alla volta; «Forza» ne fa partire uno subito; pausa, ripresa e stop per riga o per tutti. ffmpeg condivide il turno con le conversioni a fine download.
+- **Originale al sicuro**: di default si crea un file nuovo accanto (es. «Film.web.mp4», suffisso modificabile per profilo); con «Sostituisci l'originale» il file viene rimpiazzato solo dopo aver verificato il risultato.
+- **Scelta della traccia** per i profili che la chiedono (audio da estrarre, sottotitolo da aggiungere o imprimere), compresi i sottotitoli .srt/.ass/.vtt accanto al video.
+- Le ultime scelte (profilo, codifica, formato audio, suffissi…) restano salvate.
+
+### 🧸 Loonex
+- **Episodi di nuovo trovati**: il sito ha cambiato la cifratura dei link degli episodi. Ora la variante viene letta dallo script della pagina (con ripiego su quelle conosciute), così i prossimi cambi non richiedono un aggiornamento; riconosciuti anche i nuovi nomi degli episodi («Ep_N»).
+- **Estrazione del video più affidabile**: il browser interno si presenta in modo più simile a un browser normale.
+
+### 🎬 CB01
+- **Locandine di nuovo visibili** nei risultati di ricerca (il server le bloccava senza un User-Agent da browser).
+
 ## [1.6.1] — 2026-11-11
 
 ### 🧸 Loonex

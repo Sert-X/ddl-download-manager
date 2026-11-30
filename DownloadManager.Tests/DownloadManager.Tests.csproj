@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Test della tab "Converti" (e delle parti che usa). Progetto separato, fuori dalla cartella
+    dell'app: la build e la pubblicazione di DownloadManager.csproj non lo includono.
+    Esecuzione:  dotnet test DownloadManager.Tests
+    I test di integrazione usano ffmpeg/ffprobe (%LOCALAPPDATA%\DDLDownloadManager\ffmpeg, Assets\ffmpeg
+    o PATH); se mancano vengono saltati.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DownloadManager\DownloadManager.csproj" />
+  </ItemGroup>
+</Project>

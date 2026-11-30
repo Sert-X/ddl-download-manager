@@ -305,26 +305,47 @@ public sealed class LoonexService : ILoonexService
     /// <summary>Link di una puntata con l'etichetta della riga; SeasonKey = N di "Episodio NxMM" (null se assente).</summary>
     private sealed record WatchEntry(string Link, string Label, int? SeasonKey, string Number, bool Regular);
 
-    private List<WatchEntry> ParseEntries(string scope)
+    /// <param name="ciphers">Varianti della cifratura dei link valide per la pagina (vedi <see cref="LoonexLinkCipher.Candidates"/>).</param>
+    private List<WatchEntry> ParseEntries(string scope, IReadOnlyList<LoonexLinkCipher> ciphers)
+    {
+        // La prima variante che dà link validi è quella giusta
+        foreach (var cipher in ciphers)
+        {
+            var list = ParseEntries(scope, cipher);
+            if (list.Count > 0) return list;
+        }
+        return new List<WatchEntry>();
+    }
+
+    private List<WatchEntry> ParseEntries(string scope, LoonexLinkCipher cipher)
     {
         var list = new List<WatchEntry>();
-        foreach (Match a in RxWatchLink.Matches(scope))
+        foreach (Match a in cipher.LinkRegex.Matches(scope))
         {
             var tag = a.Value;
-            var enc = RxAttrLxWatch.Match(tag);
-            if (!enc.Success) continue;
             int seed = RxAttrSeed.Match(tag) is { Success: true } s ? int.Parse(s.Groups[1].Value) : 0;
 
-            var target = DecodeLink(enc.Groups[1].Value, seed);
+            var target = DecodeLink(cipher, a.Groups[1].Value, seed);
             if (target == null) continue;
 
             var label = LabelBefore(scope, a.Index);
             var em = RxEpisodeLabel.Match(label);
-            bool regular = em.Success && !em.Groups[2].Value.Contains('.');
-            var number = regular
-                ? int.Parse(em.Groups[2].Value).ToString()
-                : em.Success ? em.Groups[2].Value.TrimStart('0') : "";
-            int? key = em.Success ? int.Parse(em.Groups[1].Value) : null;
+            bool regular;
+            string number;
+            int? key;
+            if (em.Success)
+            {
+                regular = !em.Groups[2].Value.Contains('.');
+                number = regular ? int.Parse(em.Groups[2].Value).ToString() : em.Groups[2].Value.TrimStart('0');
+                key = int.Parse(em.Groups[1].Value);
+            }
+            else
+            {
+                var emNew = RxNewEpisodeLabel.Match(label);
+                regular = emNew.Success;
+                number = emNew.Success ? int.Parse(emNew.Groups[1].Value).ToString() : "";
+                key = null;
+            }
             list.Add(new WatchEntry(target, label, key, number, regular));
         }
         return list;
@@ -340,12 +361,13 @@ public sealed class LoonexService : ILoonexService
     private List<SeasonPart> BuildParts(string html)
     {
         var tabs = ParseTabs(html);
+        var ciphers = LoonexLinkCipher.Candidates(html);
         var parts = new List<SeasonPart>();
         var used = new HashSet<(string, int)>();
 
         foreach (var (tab, i) in tabs.Select((t, i) => (t, i)))
         {
-            var entries = ParseEntries(PaneOf(html, tab.Target));
+            var entries = ParseEntries(PaneOf(html, tab.Target), ciphers);
             var keys = entries.Where(e => e.SeasonKey != null).Select(e => e.SeasonKey!.Value).Distinct().ToList();
             var hasUnnumbered = entries.Any(e => e.SeasonKey == null);
 
@@ -429,12 +451,12 @@ public sealed class LoonexService : ILoonexService
             if (seasonIndex < 0 || seasonIndex >= parts.Count) return [];
             var part = parts[seasonIndex];
             seasonNumber = part.Number;
-            entries = ParseEntries(PaneOf(html, part.TabTarget))
+            entries = ParseEntries(PaneOf(html, part.TabTarget), LoonexLinkCipher.Candidates(html))
                 .Where(e => part.IsExtra ? e.SeasonKey == null : part.SeasonKey == null || e.SeasonKey == part.SeasonKey);
         }
         else
         {
-            entries = ParseEntries(html);
+            entries = ParseEntries(html, LoonexLinkCipher.Candidates(html));
         }
 
         var episodes = new List<StreamingEpisode>();
@@ -473,41 +495,17 @@ public sealed class LoonexService : ILoonexService
     }
 
     /// <summary>
-    /// Il sito cifra il link di ogni episodio (attributo data-lx-watch, XOR con chiave derivata da data-s)
-    /// e lo rimette nell'href via JS. Ritorna il link relativo a /cartoni/ (es. "guarda.php?id=x_1x01").
+    /// Il sito cifra il link di ogni episodio (vedi <see cref="LoonexLinkCipher"/>) e lo rimette nell'href
+    /// via JS. Ritorna il link relativo a /cartoni/ (es. "guarda.php?id=x_1x01").
     /// </summary>
-    private string? DecodeLink(string b64, int seed)
+    private string? DecodeLink(LoonexLinkCipher cipher, string b64, int seed)
     {
-        string? real = seed > 0 ? TryDecode(b64, seed) : null;
-        for (int s = 1; real == null && s <= 128; s++) real = TryDecode(b64, s);
+        var real = cipher.Decode(b64, seed);
         if (real == null) return null;
 
         if (!Uri.TryCreate(new Uri(Root + "/"), real, out var uri)) return null;
         var pq = uri.PathAndQuery;
         return pq.StartsWith("/cartoni/", StringComparison.OrdinalIgnoreCase) ? pq["/cartoni/".Length..] : pq;
-    }
-
-    private static string? TryDecode(string b64, int seed)
-    {
-        byte[] bytes;
-        try { bytes = Convert.FromBase64String(b64); } catch { return null; }
-
-        var key = new byte[32];
-        uint h = unchecked((uint)seed * 0x01000193u);
-        for (int i = 0; i < 32; i++)
-        {
-            h = unchecked((h ^ (uint)(i * 109 + 89)) * 0x01000193u);
-            key[i] = (byte)(h >> ((i % 4) * 8));
-        }
-
-        var sb = new StringBuilder(bytes.Length);
-        for (int i = 0; i < bytes.Length; i++)
-            sb.Append((char)(bytes[i] ^ key[i % 32] ^ ((i * 11 + 37) & 0xFF)));
-        var u = sb.ToString();
-
-        bool validStart = u.StartsWith("/cartoni/") || u.StartsWith("/guarda/") || u.StartsWith("http://") ||
-                          u.StartsWith("https://") || u.StartsWith('/');
-        return u.Length >= 8 && validStart && u.All(c => c >= 0x21 && c <= 0x7E) ? u : null;
     }
 
     // ============================================================
@@ -574,14 +572,19 @@ public sealed class LoonexService : ILoonexService
         try
         {
             await page.AddInitScriptAsync(@"
-                Object.defineProperty(navigator, 'webdriver', { get: () => false });
-                Object.defineProperty(navigator, 'plugins', { get: () => [1,2,3,4,5] });
-                Object.defineProperty(navigator, 'languages', { get: () => ['it-IT','it','en'] });
-                window.chrome = { runtime: {} };
+                Object.defineProperty(Navigator.prototype, 'webdriver', {
+                    get: () => undefined, configurable: true
+                });
+                if (window.chrome && window.chrome.runtime && Object.keys(window.chrome.runtime).length === 0) {
+                    window.chrome.runtime.connect = function() {
+                        return { disconnect: function(){}, onMessage: { addListener: function(){} }, postMessage: function(){} };
+                    };
+                    window.chrome.runtime.sendMessage = function() {};
+                }
             ");
 
             await page.RouteAsync("**/*", route =>
-                route.Request.ResourceType is "image" or "font" or "stylesheet" ? route.AbortAsync() : route.ContinueAsync());
+                route.Request.ResourceType is "image" or "font" ? route.AbortAsync() : route.ContinueAsync());
             page.Request += (_, request) =>
             {
                 if (request.Url.Contains(".m3u8", StringComparison.OrdinalIgnoreCase))
@@ -730,12 +733,11 @@ public sealed class LoonexService : ILoonexService
         @"<button[^>]*data-bs-target=""#([^""]+)""[^>]*role=""tab""[^>]*>(.*?)</button>",
         RegexOptions.Compiled | RegexOptions.Singleline | RegexOptions.IgnoreCase);
 
-    private static readonly Regex RxWatchLink = new(@"<a\b[^>]*\bdata-lx-watch=""[^""]+""[^>]*>", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-    private static readonly Regex RxAttrLxWatch = new(@"\bdata-lx-watch=""([^""]+)""", RegexOptions.Compiled | RegexOptions.IgnoreCase);
     private static readonly Regex RxAttrSeed = new(@"\bdata-s=""(\d+)""", RegexOptions.Compiled | RegexOptions.IgnoreCase);
     private static readonly Regex RxRowLabel = new(@"\bdata-(?:ep-title|movie-label)=""([^""]*)""", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
     private static readonly Regex RxEpisodeLabel = new(@"Episodio\s+(\d+)x(\d+(?:\.\d+)?)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    private static readonly Regex RxNewEpisodeLabel = new(@"(?:Episodio\s+|Ep_)(\d+)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
     /// <summary>Tab che è una stagione della stessa serie ("Stagione 2", "Stagione 2 Sub ITA"), non una serie a sé.</summary>
     private static readonly Regex RxSeasonTabName = new(@"^\s*Stagione\s+(\d+)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
     private static readonly Regex RxGroupNoise = new(

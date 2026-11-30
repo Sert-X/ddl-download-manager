@@ -59,6 +59,8 @@ public partial class MainWindowViewModel : ViewModelBase
     /// <summary>Barra di stato in basso e notifiche di Windows.</summary>
     public ActivityViewModel Activity { get; }
     public DomainsTabViewModel Domains { get; }
+    /// <summary>Tab "Converti": conversioni di file del PC e dei server.</summary>
+    public ConvertTabViewModel Conversion { get; }
 
     // --- Log globale ---
     public ObservableCollection<LogEntry> Logs => _logService.Logs;
@@ -134,7 +136,9 @@ public partial class MainWindowViewModel : ViewModelBase
         AccountTabViewModel accountVm,
         VideoboxTabViewModel videobox,
         SftpRelayQueueService sftpRelayQueue,
-        ILoggerFactory loggerFactory)
+        ILoggerFactory loggerFactory,
+        FfmpegLocator ffmpegLocator,
+        SftpSessionLimiter sftpSessionLimiter)
     {
         Shared = new SharedState();
         _animeWorldService = animeWorldService;
@@ -233,6 +237,12 @@ public partial class MainWindowViewModel : ViewModelBase
 
         Shared.RequestSftpRefresh = () => _ = Sftp.SftpRefreshCommand.ExecuteAsync(null);
 
+        Conversion = new ConvertTabViewModel(ffmpegLocator, _settings, sftpSessionLimiter, Shared,
+            loggerFactory.CreateLogger<ConvertTabViewModel>())
+        {
+            LocalFilesChanged = () => Sftp.RefreshLocalSoon()
+        };
+
         // ============================================================
         //  TOP BAR — BADGE DOMINI
         // ============================================================
@@ -263,6 +273,7 @@ public partial class MainWindowViewModel : ViewModelBase
         TrackStatus(Videobox, "Videobox", nameof(VideoboxTabViewModel.StatusMessage));
         TrackStatus(Proxy, "Proxy", nameof(ProxyTabViewModel.ProxyStatusMessage));
         TrackStatus(Domains, "Domini", nameof(DomainsTabViewModel.StatusMessage));
+        TrackStatus(Conversion, "Converti", nameof(ConvertTabViewModel.StatusMessage));
 
         foreach (var entry in Logs) AddToFilteredLogs(entry);
         Logs.CollectionChanged += OnLogsChanged;

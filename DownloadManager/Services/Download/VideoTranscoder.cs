@@ -19,7 +19,7 @@ public static class VideoTranscoder
     /// di streaming: il downmix standard abbassava il centrale e il volume risultava più basso.
     /// Funziona con qualunque disposizione dei canali (2.0, 5.1, 7.1...).
     /// </summary>
-    private const string AudioFilter =
+    internal const string AudioFilter =
         "aresample=ochl=stereo:clev=1.0:slev=0.707:lfe_mix_level=0.5,loudnorm=I=-16:TP=-2:LRA=11,aresample=48000";
 
     private static readonly string[] AacAudio = { "-c:a", "aac", "-b:a", "192k", "-af", AudioFilter };

@@ -93,6 +93,16 @@ public class AppSettings
     // Ultima scelta nella finestra dell'analisi delle cartelle
     public bool FolderCheckZero { get; set; } = true;
     public bool FolderCheckContents { get; set; } = true;
+    // Tab "Converti": ultime scelte
+    public ConvertPreset ConvertPreset { get; set; } = ConvertPreset.WebAuto;
+    public ConvertEncoder ConvertEncoder { get; set; } = ConvertEncoder.Cpu;
+    public bool ConvertHevcToH264 { get; set; } = true;
+    /// <summary>Il file convertito prende il posto dell'originale (all'inizio no: si crea un file nuovo accanto).</summary>
+    public bool ConvertReplaceOriginal { get; set; }
+    public bool ConvertIncludeSubfolders { get; set; } = true;
+    public AudioExtractFormat ConvertAudioFormat { get; set; } = AudioExtractFormat.Mp3;
+    /// <summary>Suffisso del nome proposto per profilo (es. "WebAuto" → ".web"), quando l'utente lo cambia.</summary>
+    public Dictionary<string, string> ConvertSuffixes { get; set; } = new();
     public string VideoboxPublicPath { get; set; } = "Anime SUB.ITA"; 
 
     /// <summary>Sorgenti SFTP di Videobox Corrector (vuoto = si crea dalla vecchia configurazione singola).</summary>

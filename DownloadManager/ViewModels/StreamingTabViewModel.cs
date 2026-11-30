@@ -941,6 +941,9 @@ public partial class StreamingTabViewModel : ViewModelBase
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Bitmap> _posterCache = new();
 
+    private const string PosterUserAgent =
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
+
     private static async Task LoadPosterAsync(MovieSearchResult result)
     {
         if (string.IsNullOrEmpty(result.PosterUrl)) return;
@@ -954,7 +957,15 @@ public partial class StreamingTabViewModel : ViewModelBase
 
         try
         {
-            var bytes = await _posterHttp.GetByteArrayAsync(result.PosterUrl);
+            // Senza User-Agent da browser Cloudflare risponde 403 (pagina di verifica): le locandine CB01 restavano vuote
+            using var req = new HttpRequestMessage(HttpMethod.Get, result.PosterUrl);
+            req.Headers.TryAddWithoutValidation("User-Agent", PosterUserAgent);
+            req.Headers.TryAddWithoutValidation("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8");
+            if (Uri.TryCreate(result.PosterUrl, UriKind.Absolute, out var posterUri))
+                req.Headers.Referrer = new Uri(posterUri.GetLeftPart(UriPartial.Authority) + "/");
+            using var resp = await _posterHttp.SendAsync(req);
+            resp.EnsureSuccessStatusCode();
+            var bytes = await resp.Content.ReadAsByteArrayAsync();
             using var ms = new MemoryStream(bytes);
             var bmp = new Bitmap(ms);
 
